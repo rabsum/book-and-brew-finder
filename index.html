@@ -3,17 +3,348 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>book-and-brew-finder</title>
-  <meta name="description" content="Pair a reading mood with a book from Open Library and a nearby brewery from Open Brewery DB.">
+  <title>Book &amp; Brew — Find your reading spot</title>
+  <meta name="description" content="Pick a reading mood, get a book from Open Library, and find a nearby brewery reading spot from Open Brewery DB.">
+  <meta name="theme-color" content="#f5ecdb">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://covers.openlibrary.org">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Karla:ital,wght@0,300..800;1,300..800&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#finder">Skip to the pairing desk</a>
+
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Book and Brew, back to top">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path d="M6 12.5c4.6-2 9.4-1.7 13.8 1v24.8c-4.4-2.7-9.2-3-13.8-1z" fill="currentColor" opacity=".9"/>
+          <path d="M42 12.5c-4.6-2-9.4-1.7-13.8 1v24.8c4.4-2.7 9.2-3 13.8-1z" fill="currentColor" opacity=".65"/>
+          <path d="M24 14.6v23.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M31.5 8.5c2.6.6 4 2.4 4 4.9 0 2.6-1.9 4.4-4.2 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-word">Book<em>&amp;</em>Brew</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#finder">Pairing desk</a>
+        <a href="#saved">Saved <span class="nav-count" id="navSavedCount" aria-hidden="true">0</span></a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
   <main>
-    <h1>book-and-brew-finder</h1>
-    <p id="tagline">Pair a reading mood with a book from Open Library and a nearby brewery from Open Brewery DB.</p>
-    <canvas id="stage" width="640" height="400" aria-label="app canvas"></canvas>
-    <p class="hint">Starter scaffold. Implementation in progress.</p>
+    <section class="hero" aria-labelledby="heroTitle">
+      <canvas id="ambient" class="ambient" aria-hidden="true"></canvas>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span> A reading-room field guide</p>
+          <h1 id="heroTitle" class="hero-title">
+            Find the <span class="ink-accent">book</span>.<br>
+            Find the <span class="ink-accent">barstool</span>.
+          </h1>
+          <p class="hero-lede">Tell us the weather inside your head. We'll match it with a book from Open Library and a
+            brewery, cidery or bottle shop from Open Brewery DB — a place to actually read it.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#finder">
+              Start a pairing
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#saved">See saved spots</a>
+          </div>
+          <ul class="hero-meta" aria-label="What is inside">
+            <li><strong id="metaMoods">6</strong> reading moods</li>
+            <li><strong id="metaCities">8</strong> taproom cities</li>
+            <li><strong>0</strong> sign-ups</li>
+          </ul>
+        </div>
+
+        <div class="hero-art reveal" data-reveal>
+          <div class="art-frame" id="artTilt">
+            <svg class="desk-scene" viewBox="0 0 600 520" role="img" aria-label="An open book and a steaming mug on a sunlit reading desk beside a window">
+              <defs>
+                <linearGradient id="skyGlow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#f7d9a0"/>
+                  <stop offset="1" stop-color="#e9b66d"/>
+                </linearGradient>
+                <linearGradient id="pageGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fffaf0"/>
+                  <stop offset="1" stop-color="#efe0c4"/>
+                </linearGradient>
+                <linearGradient id="deskGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#a56b3d"/>
+                  <stop offset="1" stop-color="#7d4c27"/>
+                </linearGradient>
+                <filter id="glowBlur" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="22"/>
+                </filter>
+              </defs>
+
+              <rect x="0" y="0" width="600" height="520" rx="26" fill="#f2e5cd"/>
+              <circle cx="455" cy="152" r="112" fill="url(#skyGlow)" opacity=".55" filter="url(#glowBlur)"/>
+
+              <g class="window" opacity=".9">
+                <rect x="352" y="52" width="208" height="252" rx="10" fill="url(#skyGlow)" stroke="#8a5a34" stroke-width="7"/>
+                <path d="M456 52v252M352 178h208" stroke="#8a5a34" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="500" cy="108" r="26" fill="#fdf1d6" opacity=".9"/>
+              </g>
+
+              <path d="M0 366h600v128a26 26 0 0 1-26 26H26a26 26 0 0 1-26-26z" fill="#f2e5cd"/>
+              <rect x="0" y="392" width="600" height="34" fill="url(#deskGrad)"/>
+              <rect x="0" y="392" width="600" height="7" fill="#c78d54" opacity=".6"/>
+
+              <g class="stack" fill="#c9a06a" stroke="#8a5a34" stroke-width="3">
+                <rect x="36" y="352" width="118" height="22" rx="4" fill="#b8743c"/>
+                <rect x="48" y="330" width="112" height="22" rx="4" fill="#8f4a2f"/>
+                <rect x="40" y="308" width="106" height="22" rx="4" fill="#d8b37a"/>
+              </g>
+
+              <g class="plant" transform="translate(-100 -6)">
+                <path d="M196 388c-10-32-2-62 8-82M196 388c8-26 24-44 44-54M196 388c-12-22-30-34-50-38" fill="none" stroke="#2f4c40" stroke-width="5" stroke-linecap="round"/>
+                <ellipse cx="204" cy="302" rx="12" ry="20" fill="#3c6152" transform="rotate(18 204 302)"/>
+                <ellipse cx="242" cy="332" rx="11" ry="18" fill="#2f4c40" transform="rotate(58 242 332)"/>
+                <ellipse cx="150" cy="350" rx="11" ry="18" fill="#4a7361" transform="rotate(-52 150 350)"/>
+                <path d="M168 386h58l-7 44h-44z" fill="#a8552b" stroke="#7d3d1d" stroke-width="3"/>
+              </g>
+
+              <g class="book" transform="translate(0 8)">
+                <path d="M186 380c36-14 76-12 114 8 38-20 78-22 114-8v-100c-36-14-76-12-114 8-38-20-78-22-114-8z" fill="#8f4a2f" stroke="#7d3d1d" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M198 372c32-12 68-10 102 8v-96c-34-18-70-20-102-8z" fill="url(#pageGrad)" stroke="#8a5a34" stroke-width="3"/>
+                <path d="M300 380c34-18 70-20 102-8v-96c-32-12-68-10-102 8z" fill="url(#pageGrad)" stroke="#8a5a34" stroke-width="3"/>
+                <path d="M300 284v96" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/>
+                <path d="M212 300c24 4 48 10 72 20M212 318c24 4 48 10 72 20M212 336c18 3 38 8 58 16" fill="none" stroke="#cbb28b" stroke-width="3" stroke-linecap="round"/>
+                <path d="M388 300c-24 4-48 10-72 20M388 318c-24 4-48 10-72 20M388 336c-18 3-38 8-58 16" fill="none" stroke="#cbb28b" stroke-width="3" stroke-linecap="round"/>
+                <path d="M226 376l4 14M374 376l-4 14" stroke="#7d3d1d" stroke-width="3" stroke-linecap="round"/>
+              </g>
+
+              <g class="mug">
+                <path d="M418 326h74v46a26 26 0 0 1-26 26h-22a26 26 0 0 1-26-26z" fill="#b5621f" stroke="#7d3d1d" stroke-width="3.5"/>
+                <path d="M492 336c22-2 30 10 30 24s-10 24-26 24" fill="none" stroke="#7d3d1d" stroke-width="6" stroke-linecap="round"/>
+                <ellipse cx="455" cy="326" rx="37" ry="10" fill="#5a3018"/>
+                <ellipse cx="455" cy="325" rx="30" ry="7" fill="#8a4a22"/>
+                <g class="steam" fill="none" stroke="#b9a17c" stroke-width="4" stroke-linecap="round" opacity=".8">
+                  <path class="steam-a" d="M440 306c-8-14 8-22 0-36s6-20 0-32"/>
+                  <path class="steam-b" d="M460 302c-8-12 8-20 0-34s6-18 0-28"/>
+                  <path class="steam-c" d="M478 308c-6-10 6-18 0-30s5-16 0-24"/>
+                </g>
+              </g>
+
+              <g class="sparkles" fill="#b5621f">
+                <circle cx="322" cy="196" r="3"/>
+                <circle cx="300" cy="150" r="2"/>
+                <circle cx="352" cy="128" r="2.4"/>
+                <circle cx="270" cy="222" r="2"/>
+              </g>
+            </svg>
+          </div>
+          <p class="art-caption"><span aria-hidden="true">↳</span> Pair one good book with one good stool.</p>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#finder" aria-label="Scroll to the pairing desk">
+        <span>Scroll</span>
+        <svg viewBox="0 0 16 28" aria-hidden="true" focusable="false"><path d="M8 2v20M2 16l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </section>
+
+    <section class="finder" id="finder" aria-labelledby="finderTitle">
+      <div class="section-head reveal" data-reveal>
+        <p class="section-kicker"><span>01</span> The pairing desk</p>
+        <h2 id="finderTitle">Pick a mood. Name a town.</h2>
+        <p class="section-lede">Two public shelves, one pairing. We ask Open Library what fits your mood and Open Brewery DB
+          where to sit with it. No account, no map, no fuss.</p>
+      </div>
+
+      <form class="mood-form reveal" data-reveal id="pairingForm" novalidate>
+        <fieldset class="field mood-field">
+          <legend>
+            <span class="step-num">1</span>
+            What's the weather inside your head?
+          </legend>
+          <div class="mood-grid" id="moodGrid">
+            <label class="mood-card">
+              <input type="radio" name="mood" value="rainy" checked>
+              <span class="mood-inner">
+                <svg class="mood-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                  <path d="M11 25a7 7 0 0 1 .6-13.9A9 9 0 0 1 29 13a6 6 0 0 1 .6 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M14 29l-2 4M21 29l-2 4M28 29l-2 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <span class="mood-name">Rainy &amp; reflective</span>
+                <span class="mood-tag">slow fiction, wet windows</span>
+              </span>
+            </label>
+            <label class="mood-card">
+              <input type="radio" name="mood" value="sunlit">
+              <span class="mood-inner">
+                <svg class="mood-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                  <circle cx="20" cy="20" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                  <path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M31.3 8.7l-3.5 3.5M12.2 27.8l-3.5 3.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <span class="mood-name">Sunlit escape</span>
+                <span class="mood-tag">travel, warmth, open roads</span>
+              </span>
+            </label>
+            <label class="mood-card">
+              <input type="radio" name="mood" value="cozy">
+              <span class="mood-inner">
+                <svg class="mood-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                  <path d="M20 6c6 5 10 9 10 15a10 10 0 0 1-20 0c0-6 4-10 10-15z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M15 23a5 5 0 0 0 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                <span class="mood-name">Cozy mystery</span>
+                <span class="mood-tag">whodunits by the fire</span>
+              </span>
+            </label>
+            <label class="mood-card">
+              <input type="radio" name="mood" value="restless">
+              <span class="mood-inner">
+                <svg class="mood-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                  <path d="M5 30 16 12l7 11 4-6 8 13z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                  <circle cx="28" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                </svg>
+                <span class="mood-name">Restless adventure</span>
+                <span class="mood-tag">maps, mountains, momentum</span>
+              </span>
+            </label>
+            <label class="mood-card">
+              <input type="radio" name="mood" value="wonder">
+              <span class="mood-inner">
+                <svg class="mood-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                  <path d="M20 5c2 8 7 13 15 15-8 2-13 7-15 15-2-8-7-13-15-15 8-2 13-7 15-15z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                  <circle cx="31" cy="9" r="1.8" fill="currentColor"/>
+                </svg>
+                <span class="mood-name">Quiet wonder</span>
+                <span class="mood-tag">nature, science, small marvels</span>
+              </span>
+            </label>
+            <label class="mood-card">
+              <input type="radio" name="mood" value="midnight">
+              <span class="mood-inner">
+                <svg class="mood-icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                  <path d="M27 25a11 11 0 1 1-12-16 9 9 0 0 0 12 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M30 8l1.4 3.6L35 13l-3.6 1.4L30 18l-1.4-3.6L25 13l3.6-1.4z" fill="currentColor" opacity=".8"/>
+                </svg>
+                <span class="mood-name">Late-night haunt</span>
+                <span class="mood-tag">gothic, eerie, candlelit</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field city-field">
+          <label for="cityInput"><span class="step-num">2</span> Which town should we search for a reading spot?</label>
+          <div class="city-row">
+            <div class="input-wrap">
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+              <input id="cityInput" name="city" type="text" placeholder="Portland" autocomplete="address-level2" maxlength="60" required>
+            </div>
+            <button class="btn btn-primary" type="submit" id="findBtn">
+              <span class="btn-label">Find my pairing</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5.5 15.5 10 11 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="quick-cities" aria-label="Popular brewery cities">
+            <span class="quick-label">Try</span>
+            <button type="button" class="chip" data-city="Portland">Portland</button>
+            <button type="button" class="chip" data-city="Asheville">Asheville</button>
+            <button type="button" class="chip" data-city="Denver">Denver</button>
+            <button type="button" class="chip" data-city="Austin">Austin</button>
+            <button type="button" class="chip" data-city="San Diego">San Diego</button>
+            <button type="button" class="chip" data-city="Brooklyn">Brooklyn</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="result-status" id="status" role="status" aria-live="polite"></div>
+      <div class="result-area" id="resultArea" aria-live="polite"></div>
+
+      <div class="stat-strip reveal" data-reveal id="statStrip" hidden>
+        <div class="stat">
+          <span class="stat-num" data-count="0" id="statBooks">0</span>
+          <span class="stat-label">books on the shelf</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="0" id="statBreweries">0</span>
+          <span class="stat-label">reading spots found</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="0" id="statSaved">0</span>
+          <span class="stat-label">pairings saved</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="saved-section" id="saved" aria-labelledby="savedTitle">
+      <div class="section-head reveal" data-reveal>
+        <p class="section-kicker"><span>02</span> The keeper shelf</p>
+        <h2 id="savedTitle">Saved pairings</h2>
+        <p class="section-lede">A book and a barstool, kept in your browser. No account, no cloud — it lives on this device.</p>
+      </div>
+      <div class="saved-grid" id="savedGrid"></div>
+      <div class="saved-empty" id="savedEmpty">
+        <svg viewBox="0 0 120 90" aria-hidden="true" focusable="false">
+          <path d="M14 74h92M22 74V38h30v36M68 74V30h30v44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M30 44h14M30 52h14M30 60h14M76 38h14M76 46h14M76 54h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="52" cy="18" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M52 24v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <p>Nothing kept yet. Find a pairing you like, then press <strong>Keep this pairing</strong>.</p>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="aboutTitle">
+      <div class="about-grid">
+        <div class="about-copy reveal" data-reveal>
+          <p class="section-kicker"><span>03</span> Field notes</p>
+          <h2 id="aboutTitle">Two open shelves, one good afternoon.</h2>
+          <p>Book &amp; Brew is a small static experiment in pairing literature with the places that make reading
+            feel like an event. Everything runs in your browser: no accounts, no tracking, no server of our own.</p>
+          <p>Books, authors and covers come from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.
+            Breweries, cideries and bottle shops come from <a href="https://www.openbrewerydb.org" target="_blank" rel="noopener">Open Brewery DB</a>.
+            Please support the libraries and local taprooms near you.</p>
+        </div>
+        <div class="about-notes reveal" data-reveal>
+          <div class="note-card">
+            <span class="note-mark" aria-hidden="true">A</span>
+            <h3>How the pairing works</h3>
+            <p>Your mood becomes a subject search on Open Library. Your town becomes a brewery search on Open Brewery DB.
+              We draw one of each and introduce them.</p>
+          </div>
+          <div class="note-card">
+            <span class="note-mark" aria-hidden="true">B</span>
+            <h3>Offline, on purpose</h3>
+            <p>The last good pairing is cached on your device. If the network drops, we show you that instead of an error wall.</p>
+          </div>
+          <div class="note-card">
+            <span class="note-mark" aria-hidden="true">C</span>
+            <h3>Map-free by design</h3>
+            <p>No pins, no tracking. Just a name, a street address and a link to the brewery's own website.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path d="M6 12.5c4.6-2 9.4-1.7 13.8 1v24.8c-4.4-2.7-9.2-3-13.8-1z" fill="currentColor" opacity=".9"/>
+          <path d="M42 12.5c-4.6-2-9.4-1.7-13.8 1v24.8c4.4-2.7 9.2-3 13.8-1z" fill="currentColor" opacity=".65"/>
+          <path d="M24 14.6v23.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <p>Book &amp; Brew — a reading-room field guide. Built with plain HTML, CSS and JavaScript.</p>
+      </div>
+      <nav class="footer-links" aria-label="Credits">
+        <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library <span aria-hidden="true">↗</span></a>
+        <a href="https://www.openbrewerydb.org" target="_blank" rel="noopener">Open Brewery DB <span aria-hidden="true">↗</span></a>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
