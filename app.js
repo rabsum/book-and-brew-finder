@@ -29,6 +29,7 @@
   var KEY_SAVED = "bb.saved.v1";
   var KEY_CACHE = "bb.cache.v1";
   var KEY_LAST = "bb.lastKey.v1";
+  var CORS_PROXY = "https://tokenforge-cors-proxy.mrbsm.workers.dev/?url=";
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -111,10 +112,10 @@
   }
   HttpError.prototype = Object.create(Error.prototype);
 
-  function fetchJSON(url, timeoutMs) {
+  function fetchSingleJSON(targetUrl, timeoutMs) {
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, timeoutMs || 13000);
-    return fetch(url, {
+    return fetch(targetUrl, {
       signal: controller.signal,
       headers: { Accept: "application/json" },
       cache: "no-store"
@@ -127,6 +128,15 @@
       throw err;
     }).finally(function () {
       clearTimeout(timer);
+    });
+  }
+
+  function fetchJSON(url, timeoutMs) {
+    return fetchSingleJSON(url, timeoutMs).catch(function (directErr) {
+      if (!CORS_PROXY || String(url).indexOf(CORS_PROXY) === 0 || (directErr && directErr.status === 429)) {
+        throw directErr;
+      }
+      return fetchSingleJSON(CORS_PROXY + encodeURIComponent(url), timeoutMs);
     });
   }
 

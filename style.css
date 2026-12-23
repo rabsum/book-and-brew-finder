@@ -483,8 +483,10 @@ a:hover { color: var(--ink); }
 .mood-card { position: relative; display: block; cursor: pointer; }
 .mood-card input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
   pointer-events: none;
 }
@@ -769,7 +771,7 @@ a:hover { color: var(--ink); }
   font-size: 0.7rem;
   color: var(--ink-3);
 }
-.book-link { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.7rem; font-size: 0.88rem; font-weight: 700; }
+.book-link { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; margin-top: 0.5rem; font-size: 0.88rem; font-weight: 700; }
 
 .pairing-divider {
   display: flex;
